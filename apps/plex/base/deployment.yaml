@@ -29,7 +29,7 @@ spec:
         kubernetes.io/hostname: amleyg00
       containers:
         - name: plex
-          image: lscr.io/linuxserver/plex:1.43.5
+          image: lscr.io/linuxserver/plex:1.43.6@sha256:1e9b3d440cae2c514a0d59d75171d49596f2da40acb013a1dd364155b8060574
           env:
             - name: PUID
               value: "1000"
