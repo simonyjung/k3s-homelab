@@ -31,7 +31,7 @@ spec:
           tolerationSeconds: 60
       containers:
         - name: transmission
-          image: lscr.io/linuxserver/transmission:4.1.4@sha256:5baf08cd73a566699f35baad3c4a84ba7d7057220566c5fb29969bf2292dc2ff
+          image: lscr.io/linuxserver/transmission:4.1.4@sha256:dcb8d17da64dbcdcb3662a3dbaa491d864d0f3eb6f8c0701244a25a61abf0da9
           env:
             - name: PUID
               value: "1000"
