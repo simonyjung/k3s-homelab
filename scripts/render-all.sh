@@ -13,18 +13,21 @@ for dir in apps/*/envs/*/ infrastructure/*/; do
   kustomize build "${dir}" > "${out}/$(echo "${dir%/}" | tr / _).yaml"
 done
 
+# --include-crds: ArgoCD renders Helm sources with CRDs (skipCrds is never
+# set here) and applies them server-side, so chart crds/ dirs ARE deployed and
+# upgraded on every sync - include them so CRD changes show up in the diff.
 for chart in apps-helm/* infrastructure-helm/*; do
   [ -f "${chart}/Chart.yaml" ] || continue
   helm dependency build "${chart}" > /dev/null
   if [ -d "${chart}/envs" ]; then
     for values in "${chart}"/envs/*/values.yaml; do
       env="$(basename "$(dirname "${values}")")"
-      helm template "${chart}" -f "${values}" > "${out}/$(echo "${chart}" | tr / _)_${env}.yaml"
+      helm template "${chart}" --include-crds -f "${values}" > "${out}/$(echo "${chart}" | tr / _)_${env}.yaml"
     done
   else
     # Redact chart-generated random secrets (openobserve report server): new on
     # every render, so pure diff noise - and this diff is posted publicly
-    helm template "${chart}" -f "${chart}/values.yaml" \
+    helm template "${chart}" --include-crds -f "${chart}/values.yaml" \
       | sed -E 's/^( *(ZO_REPORT_SERVER_SECRET|checksum\/report-server-secret): ).*/\1REDACTED/' \
       > "${out}/$(echo "${chart}" | tr / _).yaml"
   fi
