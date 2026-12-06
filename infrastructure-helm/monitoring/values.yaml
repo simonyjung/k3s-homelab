@@ -43,6 +43,52 @@ kube-prometheus-stack:
       prometheus: true
       prometheusOperator: true
       windows: true
+    # Replaced by the CronJob-aware KubeJobFailed below
+    disabled:
+      KubeJobFailed: true
+
+  # Upstream KubeJobFailed fires while any failed Job object exists. CronJobs
+  # keep failed Jobs as history (Longhorn's recurring-job CronJobs use
+  # failedJobsHistoryLimit: 1, not configurable), so one failed run pinned
+  # the alert until another run failed - even with every later run green
+  # (issue #346). This copy drops a CronJob-owned failed Job once its CronJob
+  # has succeeded after that Job started; standalone Jobs and CronJobs with
+  # no later success still alert as upstream.
+  additionalPrometheusRulesMap:
+    kube-job-failed:
+      groups:
+        - name: kubernetes-apps-jobs
+          rules:
+            - alert: KubeJobFailed
+              annotations:
+                description: >-
+                  Job {{ $labels.namespace }}/{{ $labels.job_name }} failed to
+                  complete and no later run of its CronJob has succeeded.
+                  Removing the failed job after investigation clears this alert.
+                runbook_url: https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubejobfailed
+                summary: Job failed to complete.
+              expr: |
+                kube_job_failed{job="kube-state-metrics"} > 0
+                unless on (namespace, job_name)
+                (
+                  (
+                    kube_job_status_start_time{job="kube-state-metrics"}
+                    * on (namespace, job_name) group_left (owner_name)
+                    max by (namespace, job_name, owner_name) (
+                      kube_job_owner{job="kube-state-metrics", owner_kind="CronJob"}
+                    )
+                  )
+                  < on (namespace, owner_name) group_left ()
+                  max by (namespace, owner_name) (
+                    label_replace(
+                      kube_cronjob_status_last_successful_time{job="kube-state-metrics"},
+                      "owner_name", "$1", "cronjob", "(.*)"
+                    )
+                  )
+                )
+              for: 15m
+              labels:
+                severity: warning
 
   ## Configuration for alertmanager
   ## ref: https://prometheus.io/docs/alerting/alertmanager/
