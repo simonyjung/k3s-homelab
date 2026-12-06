@@ -14,6 +14,8 @@ traefik:
       labelSelector:
         matchLabels:
           app.kubernetes.io/name: traefik
+  # Set only one of minAvailable / maxUnavailable: chart >= 43.0.1 fails
+  # the render when both are set
   podDisruptionBudget:
     enabled: true
     minAvailable: 1

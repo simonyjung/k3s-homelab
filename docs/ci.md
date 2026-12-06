@@ -47,7 +47,11 @@ whole repo twice — once from the PR merge commit, once from current
 `main` — using [`scripts/render-all.sh`](../scripts/render-all.sh),
 diffs the two trees, and maintains **one** PR comment (marker-keyed,
 updated in place on later pushes): a per-app `+/−` table with the full
-diff collapsed below, truncated at 55 KB.
+diff collapsed below, truncated at 55 KB. Helm charts render with
+`--include-crds`, as ArgoCD does: chart `crds/` dirs are applied (and
+upgraded, via `ServerSideApply=true`) on every sync, unlike plain
+`helm upgrade` — so upstream "upgrade the CRDs first" notes need no manual
+step here, and the CRD changes show in this diff.
 
 Why it exists:
 
