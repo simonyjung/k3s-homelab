@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nats-nui
-          image: ghcr.io/nats-nui/nui:0.10.0
+          image: ghcr.io/nats-nui/nui:0.10.0@sha256:879b64b2f2fa4c3298681ed0bebfbcfd80cae281ff787a10c404bbd62160d18a
           ports:
             - containerPort: 31311
           securityContext:
