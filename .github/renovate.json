@@ -65,6 +65,11 @@
       "pinDigests": true
     },
     {
+      "description": "OCI Helm charts resolve via the docker datasource, but helmv3 cannot write a digest into Chart.yaml: a pin fails the whole grouped 'Pin dependencies' branch",
+      "matchManagers": ["helmv3"],
+      "pinDigests": false
+    },
+    {
       "description": "dinglink tags are CI-built sha-* images, out of scope for digest pinning",
       "matchPackageNames": ["/^ghcr\\.io/simonyjung/dinglink-/"],
       "pinDigests": false
