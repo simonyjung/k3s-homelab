@@ -18,7 +18,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - image: simonjungdocker/django-starter:0.0.4
+        - image: simonjungdocker/django-starter:0.0.4@sha256:04bd011d891dcce5e52381a5a6a73373516e54a9978b66b1078540a13dc39ec5
           name: django-starter
           ports:
             - name: http
